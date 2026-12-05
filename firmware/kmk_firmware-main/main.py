@@ -14,6 +14,14 @@ from kmk.scanners import DiodeOrientation
 
 displayio.release_displays()
 
+# -- Settings--
+encoder_reversed = False
+
+encoder_divisor = 4
+
+# LEDs (SK6812)
+led_num = 6
+
 # Layer Colors:
 layer0 = (29, 45, 68)
 layer1 = (62, 92, 118)
@@ -28,57 +36,53 @@ ilayer2 = "/images/mic1.bmp"
 ilayer3 = "/images/error.bmp"
 ilayer4 = "/images/error.bmp"
 
-# LEDs (SK6812)
 
-led_num = 6 # Number of leds used
-pixels = neopixel.NeoPixel(board.D6, led_num, auto_write = True)
+# pixels = neopixel.NeoPixel(board.D6, led_num, auto_write = True)
 
-# Turn off all Leds on boot
-pixels.fill((0, 0, 0))
+# # Turn off all Leds on boot
+# pixels.fill((0, 0, 0))
 
+# # OLED Setup
+# i2c = busio.I2C(scl = board.D5, sda = board.D4)
+# display_bus = displayio.I2CDisplay(i2c, device_address=0x3c) # Change if different adress
 
+# W = 128
+# H = 32
 
-# OLED Setup
-i2c = busio.I2C(scl = board.D5, sda = board.D4)
-display_bus = displayio.I2CDisplay(i2c, device_address=0x3c) # Change if different adress
+# display = SSD1306(display_bus, width = W, height = H)
 
-W = 128
-H = 32
+# # Splash Group
+# splash = displayio.Group()
+# display.show(splash)
 
-display = SSD1306(display_bus, width = W, height = H)
+# # Text Setup
+# text_area = label.Label(
+#     terminalio.FONT,
+#     text = "Test?",
+#     color = 0xFFFFFF,
+#     x = 0,
+#     y = H // 2
+# )
 
-# Splash Group
-splash = displayio.Group()
-display.show(splash)
+# # Image Setup
 
-# Text Setup
-text_area = label.Label(
-    terminalio.FONT,
-    text = "Test?",
-    color = 0xFFFFFF,
-    x = 0,
-    y = H // 2
-)
+# # Example image
+# bitmap, palette = adafruit_imageload.load(
+#     "/images/paste_inverse.bmp",
+#     bitmap = displayio.Bitmap,
+#     palette = displayio.Palette
+# )
 
-# Image Setup
+# icon = displayio.TileGrid(
+#     bitmap,
+#     pixel_shader=palette,
+#     x=0,
+#     y=0
+# )
 
-# Example image
-bitmap, palette = adafruit_imageload.load(
-    "/images/paste_inverse.bmp",
-    bitmap = displayio.Bitmap,
-    palette = displayio.Palette
-)
-
-icon = displayio.TileGrid(
-    bitmap,
-    pixel_shader=palette,
-    x=0,
-    y=0
-)
-
-# Append Images
-splash.append(text_area)
-splash.append(icon)
+# # Append Images
+# splash.append(text_area)
+# splash.append(icon)
 
 # Keyboard Setup
 
@@ -90,7 +94,7 @@ def before_matrix_scan(kbd):
 keyboard.before_matrix_scan = before_matrix_scan
 
 #Indivdual GPIO for each key:
-keyboard.col_pins = (board.D0, board.D1, board.D2, board.D3) # Each COLOMN individual gpio
+keyboard.matrix = KeysScanner(board.D0, board.D1, board.D2, board.D3) # Each COLOMN individual gpio
 keyboard.row_pins = (board.D7,) # The "row" gpio; uses a random free gpio
 keyboard.diode_orientation = DiodeOrientation.COL2ROW
 
