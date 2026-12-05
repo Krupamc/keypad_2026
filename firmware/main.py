@@ -1,11 +1,11 @@
 import board
+import time
 import neopixel
 from kmk.kmk_keyboard import KMKKeyboard
 from kmk.keys import KC
 from kmk.modules import Module
 from kmk.modules.layers import Layers
 from kmk.modules.encoder import EncoderHandler
-from kmk.scanners import DiodeOrientation
 from kmk.extensions.media_keys import MediaKeys
 from kmk.scanners.keypad import KeysScanner
 
@@ -24,6 +24,11 @@ layer2 = (115, 140, 171)
 layer3 = (255, 255, 255)
 layer4 = (255, 255, 255)
 
+status_led = 5
+status_color = (0, 255, 0)
+status_duration = 0.25
+status_off_time = 0 # 0 = Off
+
 pixels = neopixel.NeoPixel(board.D6, led_num, brightness=0.1, auto_write = True) # brightness=0.1
 
 # Turn off all Leds on boot
@@ -34,9 +39,6 @@ keyboard = KMKKeyboard()
 keyboard.modules.append(Layers())
 keyboard.extensions.append(MediaKeys())
 
-def before_matrix_scan(kbd):
-    layer_update(kbd)
-
 #Indivdual GPIO for each key:
 keyboard.matrix = KeysScanner(pins=(board.D0, board.D1, board.D2, board.D3), value_when_pressed=False, pull=True) # Each COLOMN individual gpio
 
@@ -45,7 +47,7 @@ encoder_handler = EncoderHandler()
 keyboard.modules.append(encoder_handler)
 
 encoder_handler.pins = (
-    (board.D8, board.D9, board.D10, encoder_reversed, encoder_divisor),
+    (board.D10, board.D9, board.D8, encoder_reversed, encoder_divisor),
 )
 
 encoder_handler.map = [
@@ -84,7 +86,6 @@ keyboard.keymap = [
 
     #layer 4
     [KC.NO, KC.NO, KC.NO, KC.NO],
-
 ]
 
 
@@ -94,7 +95,7 @@ keyboard.keymap = [
 def what_layer(keyboard):
     if not keyboard.active_layers:
         return 0
-    return keyboard.active_layers[0]
+    return keyboard.active_layers[-1]
 
 # Turn the layer led on and change the colors:
 def layer_led(layer):
@@ -124,46 +125,54 @@ def layer_led(layer):
         pixels[2] = layer4
         pixels[3] = layer4
         pixels[4] = layer4
+    # Keep status on
+    if status_off_time:
+        pixels[status_led] = status_color
 
+# Show status led when button press
+def show_status():
+    global status_off_time
+    status_off_time = time.monotonic() + status_duration
+    pixels[status_led] = status_color
 
-# Update everything
-def layer_update(keyboard):
-    global last_layer
-    layer = what_layer(keyboard)
-    if layer != last_layer:
-        last_layer = layer
-        layer_led(layer)
-
-last_layer = -1
-layer_update(keyboard)
 
 # Checks for changes
 class LayerWatcher(Module):
     def __init__(self):
         self.last_layer = -1
+
     # Change layer
     def update(self, keyboard):
+        global status_off_time
+
         layer = what_layer(keyboard)
         if layer != self.last_layer:
             self.last_layer = layer
             layer_led(layer)
 
+        if status_off_time and time.monotonic() >= status_off_time:
+            status_off_time = 0
+            pixels[status_led] = (0, 0, 0)
+
     # Find keys
-    def during_bootup(self, kbd):
-        self.update(kbd)
+    def during_bootup(self, keyboard):
+        self.update(keyboard)
 
-    def before_matrix_scan(self, kbd):
-        self.update(kbd)
+    def before_matrix_scan(self, keyboard):
+        self.update(keyboard)
 
-    def after_matrix_scan(self, kbd):
+    def after_matrix_scan(self, keyboard):
         pass
+    # Turn on status id after key
     def before_hid_send(self, keyboard):
         pass
     def after_hid_send(self, keyboard):
-        pass
+        if keyboard.keys_pressed:
+            show_status()
+
     def on_powersave_enable(self, keyboard):
         pass
-    def on_powersave_disable(self, kbd):
+    def on_powersave_disable(self, keyboard):
         pass
 
 keyboard.modules.append(LayerWatcher())
