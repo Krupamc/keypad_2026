@@ -1,18 +1,21 @@
 import board
-import busio
-import displayio
-import terminalio
 import neopixel
-import adafruit_imageload
-
-from adafruit_display_text import label
-from adafruit_displayio_ssd1306 import SSD1306
 from kmk.kmk_keyboard import KMKKeyboard
 from kmk.keys import KC
+from kmk.modules import Module
+from kmk.modules.layers import Layers
 from kmk.modules.encoder import EncoderHandler
 from kmk.scanners import DiodeOrientation
+from kmk.extensions.media_keys import MediaKeys
+from kmk.scanners.keypad import KeysScanner
 
-displayio.release_displays()
+# -- Settings--
+encoder_reversed = False
+
+encoder_divisor = 4
+
+# LEDs (SK6812)
+led_num = 6
 
 # Layer Colors:
 layer0 = (29, 45, 68)
@@ -21,122 +24,52 @@ layer2 = (115, 140, 171)
 layer3 = (255, 255, 255)
 layer4 = (255, 255, 255)
 
-# Layer Icons
-ilayer0 = "/images/paste_inverse.bmp"
-ilayer1 = "/images/folder.bmp"
-ilayer2 = "/images/mic1.bmp"
-ilayer3 = "/images/error.bmp"
-ilayer4 = "/images/error.bmp"
-
-# LEDs (SK6812)
-
-led_num = 6 # Number of leds used
-pixels = neopixel.NeoPixel(board.D6, led_num, auto_write = True)
+pixels = neopixel.NeoPixel(board.D6, led_num, brightness=0.1, auto_write = True) # brightness=0.1
 
 # Turn off all Leds on boot
 pixels.fill((0, 0, 0))
 
-
-
-# OLED Setup
-#i2c = busio.I2C(scl = board.D5, sda = board.D4)
-# Flip the SCL and SDA based on our disoplay
-i2c = busio.I2C(scl = board.D4, sda = board.D5)
-display_bus = displayio.I2CDisplay(i2c, device_address=0x3c) # Change if different adress
-
-W = 128
-H = 32
-
-display = SSD1306(display_bus, width = W, height = H)
-
-# Splash Group
-splash = displayio.Group()
-display.show(splash)
-
-# Text Setup
-text_area = label.Label(
-    terminalio.FONT,
-    text = "Test?",
-    color = 0xFFFFFF,
-    x = 0,
-    y = H // 2
-)
-
-# Image Setup
-
-# Example image
-bitmap, palette = adafruit_imageload.load(
-    "/images/paste_inverse.bmp",
-    bitmap = displayio.Bitmap,
-    palette = displayio.Palette
-)
-
-icon = displayio.TileGrid(
-    bitmap,
-    pixel_shader=palette,
-    x=0,
-    y=0
-)
-
-# Append Images
-splash.append(text_area)
-splash.append(icon)
-
 # Keyboard Setup
-
 keyboard = KMKKeyboard()
+keyboard.modules.append(Layers())
+keyboard.extensions.append(MediaKeys())
 
 def before_matrix_scan(kbd):
     layer_update(kbd)
 
-keyboard.before_matrix_scan = before_matrix_scan
-
 #Indivdual GPIO for each key:
-keyboard.col_pins = (board.D0, board.D1, board.D2, board.D3) # Each COLOMN individual gpio
-keyboard.row_pins = (board.D7,) # The "row" gpio; uses a random free gpio
-keyboard.diode_orientation = DiodeOrientation.COL2ROW
+keyboard.matrix = KeysScanner(pins=(board.D0, board.D1, board.D2, board.D3), value_when_pressed=False, pull=True) # Each COLOMN individual gpio
 
 # Encoder Setup
 encoder_handler = EncoderHandler()
 keyboard.modules.append(encoder_handler)
 
 encoder_handler.pins = (
-    (board.D8, board.D9, board.D10, False)
+    (board.D8, board.D9, board.D10, encoder_reversed, encoder_divisor),
 )
 
 encoder_handler.map = [
-    # Layer 0 - #-0-1
-    [
-        (KC.TO(1), KC.NO, KC.P) #REPLACE THE PUSH
-    ],
+    # Layer 0
+    [(KC.TO(1), KC.NO, KC.P)],  # REPLACE THE PUSH
 
-    # Layer 1 - 0-1-2
-    [
-        (KC.TO(2), KC.TO(0), KC.P)
-    ],
-    
-    # Layer 2 - 1-2-3
-    [
-        (KC.TO(3), KC.TO(1), KC.P)
-    ],
+    # Layer 1
+    [(KC.TO(2), KC.TO(0), KC.P)],
 
-    # Layer 3 - 2-3-4 (Layers after this are extra space for expansion for gaming, productivity, etc)
-    [
-        (KC.TO(4), KC.TO(2), KC.P)
-    ],
+    # Layer 2
+    [(KC.TO(3), KC.TO(1), KC.P)],
 
-    # Layer 4 - 3-4-#
-    [
-        (KC.NO, KC.TO(3), KC.P)
-    ]
-    
+    # Layer 3 (extra space for expansion)
+    [(KC.TO(4), KC.TO(2), KC.P)],
+
+    # Layer 4
+    [(KC.NO, KC.TO(3), KC.P)],
 ]
 
 
 # Keymap
 keyboard.keymap = [
     #layer 0
-    [KC.COPY, KC.PASTE, KC.REDO, KC.UNDO],
+    [KC.LCTL(KC.C), KC.LCTL(KC.V), KC.LCTL(KC.Z), KC.LCTL(KC.Y)], #Copy, paste, undo, redo
 
     #layer 1 - (I already have a stero sound system so no need for volume wheel)
     [KC.LCTL(KC.F), KC.RWIN(KC.V), KC.RWIN(KC.E), KC.RWIN(KC.LSFT(KC.S))], #CTRL + F, clipboard, File explorer, Screenshots
@@ -147,10 +80,10 @@ keyboard.keymap = [
     #ETC - MORE WHEN I FEEL LIKE IT :D
 
     #layer 3
-    [KC.NO, KC.NO, KC.NO, KC.NO]
+    [KC.NO, KC.NO, KC.NO, KC.NO],
 
     #layer 4
-    [KC.NO, KC.NO, KC.NO, KC.NO]
+    [KC.NO, KC.NO, KC.NO, KC.NO],
 
 ]
 
@@ -161,7 +94,7 @@ keyboard.keymap = [
 def what_layer(keyboard):
     if not keyboard.active_layers:
         return 0
-    return keyboard.active_layers[-1]
+    return keyboard.active_layers[0]
 
 # Turn the layer led on and change the colors:
 def layer_led(layer):
@@ -192,55 +125,6 @@ def layer_led(layer):
         pixels[3] = layer4
         pixels[4] = layer4
 
-# Preload images
-loaded_icons = {}
-def preload_icon(filename):
-    bitmap, palette = adafruit_imageload.load(
-        filename,
-        bitmap=displayio.Bitmap,
-        palette=displayio.Palette
-    )
-    loaded_icons[filename] = (bitmap, palette)
-
-# Preload images to Ram
-preload_icon(ilayer0)
-preload_icon(ilayer1)
-preload_icon(ilayer2)
-preload_icon(ilayer3)
-preload_icon(ilayer4)
-
-# Update Screen
-def layer_screen(layer):
-    if layer == 0:
-        text_area.text = f"Copy\nPaste\nRedo\nUndo"
-        set_icon(ilayer0, 99, 0)
-
-    elif layer == 1:
-        text_area.text = f"Find\nClip\nFiles\nShot"
-        set_icon(ilayer1, 97, 1)
-    
-    elif layer == 2:
-        text_area.text = f"Pause\n Mute\nDefen\n Mute PC"
-        set_icon(ilayer2, 97, 0)
-
-    elif layer == 3:
-        text_area.text = f"Woah...\nNothing\nHere"
-        set_icon(ilayer3, 1, 0)
-    
-    else:
-        text_area.text = f"Woah...\nNothing\nHere"
-        set_icon(ilayer4, 1, 0)
-
-def set_icon(filename, x_cord, y_cord):
-    bitmap, palette = loaded_icons[filename]
-    new_icon = displayio.TileGrid(
-        bitmap,
-        pixel_shader=palette,
-        x = x_cord,
-        y = y_cord
-    )
-
-    splash[1] = new_icon
 
 # Update everything
 def layer_update(keyboard):
@@ -249,10 +133,40 @@ def layer_update(keyboard):
     if layer != last_layer:
         last_layer = layer
         layer_led(layer)
-        layer_screen(layer)
 
 last_layer = -1
 layer_update(keyboard)
+
+# Checks for changes
+class LayerWatcher(Module):
+    def __init__(self):
+        self.last_layer = -1
+    # Change layer
+    def update(self, keyboard):
+        layer = what_layer(keyboard)
+        if layer != self.last_layer:
+            self.last_layer = layer
+            layer_led(layer)
+
+    # Find keys
+    def during_bootup(self, kbd):
+        self.update(kbd)
+
+    def before_matrix_scan(self, kbd):
+        self.update(kbd)
+
+    def after_matrix_scan(self, kbd):
+        pass
+    def before_hid_send(self, keyboard):
+        pass
+    def after_hid_send(self, keyboard):
+        pass
+    def on_powersave_enable(self, keyboard):
+        pass
+    def on_powersave_disable(self, kbd):
+        pass
+
+keyboard.modules.append(LayerWatcher())
 
 if __name__ == "__main__":
     keyboard.go()
