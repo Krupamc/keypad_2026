@@ -41,6 +41,12 @@ This section has extrusions for heat inserts to go (for the screws mentioned bef
 
 <img width="1357" height="920" alt="image" src="https://github.com/user-attachments/assets/1aa192d2-27c8-46cf-a3fe-6677966cd68e" />
 
+
+## Final Outcome:
+<img width="1440" height="1920" alt="image" src="https://github.com/user-attachments/assets/d4c56456-0699-49cb-8172-254fe64c4823" />
+<img width="1920" height="1440" alt="image" src="https://github.com/user-attachments/assets/a25cf9fd-2d2c-4a0b-95ff-6ba7e94160d1" />
+
+
 ---
 
 ## Firmware Functions:
