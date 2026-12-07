@@ -3,6 +3,8 @@ A little bit about my process of making this. This project was my first with CAD
 
 ---
 
+# Stardance devlog:
+
 ## 4h 4m 45s logged:
 MacroPad Schematic Plan. Just a little messing around.
 <img width="1262" height="770" alt="image" src="https://github.com/user-attachments/assets/b4962f87-a632-4543-8b27-9f23e567c437" />
@@ -58,14 +60,26 @@ I spent some time error checking and making the pcb production ready. I created 
 <img width="1112" height="791" alt="image" src="https://github.com/user-attachments/assets/3975c0fe-31c8-43b8-9958-59aecccb04ef" />
 <img width="1230" height="900" alt="image" src="https://github.com/user-attachments/assets/13d762b9-7c8a-4f5a-ba21-0c766d24a155" />
 
+# Embassy Devlogs. After this time, the timing may be a little wonky as I do not remember the specific times:
 
 ## 47m logged
 ### Final Devlog Before submiting for funding
 Hey guys! I am so excited to get this macropad built. I finished setting up the gihub repo and added pictures and I am going to submit my design for review. Wish me Luck!!!
 <img width="1230" height="900" alt="image" src="https://github.com/user-attachments/assets/48175ac2-6eac-409f-b32e-36385cfca5f1" />
 
-## 2h 15m logged
+## 4h 15m logged
 ### Parts and Build:
 I finally got my design approved and got the parts. I started getting to work right away. I spent like 15m trying to figure out how I would attach the headers ;-;. I soldered on the microcontroller, LEDs, rotary encoder, and screen. All but the screen have been tested and worked.
 <img width="1440" height="1920" alt="image" src="https://github.com/user-attachments/assets/65bb47b1-3091-47e5-add9-8226dc34c5f0" />
 <img width="1440" height="1920" alt="image" src="https://github.com/user-attachments/assets/9865c93a-8d0c-4142-9d55-831c14257efd" />
+
+## 2h 10 logged:
+### Debugging Switches:
+I spent a lot of time trying to figure out why some of my switches were not registering. It was due to insufficient solder. I also had a issue with getting the screen to work and it still doesn't. I tried to use duponts to test it as well but it still did not so I assumed it was fried.
+<img width="1440" height="1920" alt="image" src="https://github.com/user-attachments/assets/16fd0d21-44f1-4bb4-908e-c40591d5f27c" />
+<img width="1440" height="1920" alt="image" src="https://github.com/user-attachments/assets/7a9d538e-248d-40c6-9038-97407d952ec9" />
+
+# 1.5h? logged
+## Assembled the case and recoded the program.
+
+DONE. I have been using it so much now lmao
