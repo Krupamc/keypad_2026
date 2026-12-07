@@ -81,5 +81,6 @@ I spent a lot of time trying to figure out why some of my switches were not regi
 
 # 1.5h? logged
 ## Assembled the case and recoded the program.
+![Uploading image.png…]()
 
 DONE. I have been using it so much now lmao
