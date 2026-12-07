@@ -1,14 +1,15 @@
 # My Linux-looking Macropad
-The name is a work in progress I know haha. This is my macropad, a small custom shortcut pad with several layers of shortcuts that are changed through the rotary encoder. Different LEDs light up and the OLED with update with the current layer and appropriate image. I created this in order to increase my productivity and overall workflow of my desk.
+This is my macropad, a small custom shortcut pad with several layers of shortcuts that are changed through the rotary encoder. Different LEDs light up with the current layer and appropriate image. I created this in order to increase my productivity and overall workflow of my desk.
+https://hackatime.hackclub.com/api/v1/badge/U0B7G9Z2X7C/Krupamc/keypad_2026
 ---
 
 ## Features:
-- 128x32 OLED Display for customized layer imagary
+- 128x32 OLED Display for customized layer imagary (My oled is not working. I will update you when I get a new one! I may or may not have shorted it out)
 - EC11 Rotary encoder to switch between layers.
 - 5 Layer LEDs to coordinate with the layers (will activate one by one and change colors; layer 0 has 1 navy blue LEDs, layer 1 has 2 dark blue LEDs).
   - (Colors are customizable) 
 - 4 Keys
-- 1 Status/Ambient LED
+- 1 Status/Ambient LED that turns on when a function is executed then turns off after a second.
 - Being a really cool thing to flex.
 ---
 ## PCB:
@@ -24,6 +25,8 @@ Here is the plan for the PCB laid out with my wiring.
 ### PCB:
 <img width="1113" height="790" alt="image" src="https://github.com/user-attachments/assets/ab07fcac-1e97-40f8-84d2-4aab02a39310" />
 <img width="1612" height="1042" alt="image" src="https://github.com/user-attachments/assets/26b2031d-601e-4e98-b566-8e5043f15849" />
+<img width="1920" height="1440" alt="image" src="https://github.com/user-attachments/assets/66524adc-48af-49ed-8d42-fd1bc744ae80" />
+
 Very cool looking PCB. I added as much silkscreen I could to really sell the terminal-inspired design.
 
 ## CAD:
@@ -41,12 +44,13 @@ This section has extrusions for heat inserts to go (for the screws mentioned bef
 ---
 
 ## Firmware Functions:
-Coded in KMK (Micro-python based keyboard framework). On each layer, a configurable photo, text splash and color (for LEDs) is shown. The number of LEDs active is based on the layer number.
+Coded in KMK (Micro-python based keyboard framework). On each layer, a configurable photo, text splash and color (for LEDs) is shown. The number of LEDs active is based on the layer number. The screen code is in the screen.py and is untested. I will get that working once I get a new screen. 
 
 Right now the short cuts include:
 - Copy, Paste, Undo, Redo
 - CTRL + F, clipboard, File explorer, Screenshots
 - Pause unpause, mute discord mic, defen discord, mute pc
+- Nothing, Pause/Unpause track, Previous track, next track
 
 Planned to add ones for games I play/other applications later.
 
